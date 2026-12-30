@@ -60,6 +60,7 @@ void script_ops_draw_line(void* v_ctx,
   }
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
+  cairo_new_path(p_ctx->cr);
   cairo_move_to(p_ctx->cr, a.x, a.y);
   cairo_line_to(p_ctx->cr, b.x, b.y);
 
@@ -81,6 +82,7 @@ void script_ops_draw_triangle(void* v_ctx,
   }
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
+  cairo_new_path(p_ctx->cr);
   cairo_move_to(p_ctx->cr, a.x, a.y);
   cairo_line_to(p_ctx->cr, b.x, b.y);
   cairo_line_to(p_ctx->cr, c.x, c.y);
@@ -102,6 +104,7 @@ void script_ops_draw_quad(void* v_ctx,
   }
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
+  cairo_new_path(p_ctx->cr);
   cairo_move_to(p_ctx->cr, a.x, a.y);
   cairo_line_to(p_ctx->cr, b.x, b.y);
   cairo_line_to(p_ctx->cr, c.x, c.y);
@@ -123,6 +126,7 @@ void script_ops_draw_rect(void* v_ctx,
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
 
+  cairo_new_path(p_ctx->cr);
   cairo_rectangle(p_ctx->cr, 0, 0, w, h);
 
   do_fill_stroke(p_ctx, fill, stroke);
@@ -140,6 +144,7 @@ void script_ops_draw_rrect(void* v_ctx,
   }
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
+  cairo_new_path(p_ctx->cr);
   cairo_arc(p_ctx->cr, 0 + radius, 0 + radius, radius, 2 * (M_PI/2), 3 * (M_PI/2));
   cairo_arc(p_ctx->cr, w - radius, 0 + radius, radius, 3 * (M_PI/2), 4 * (M_PI/2));
   cairo_arc(p_ctx->cr, w - radius, h - radius, radius, 0 * (M_PI/2), 1 * (M_PI/2));
@@ -164,6 +169,7 @@ void script_ops_draw_rrectv(void *v_ctx,
   }
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
+  cairo_new_path(p_ctx->cr);
   cairo_arc(p_ctx->cr, 0 + ulr, 0 + ulr, ulr, 2 * (M_PI / 2), 3 * (M_PI / 2));
   cairo_arc(p_ctx->cr, w - urr, 0 + urr, urr, 3 * (M_PI / 2), 4 * (M_PI / 2));
   cairo_arc(p_ctx->cr, w - lrr, h - lrr, lrr, 0 * (M_PI / 2), 1 * (M_PI / 2));
@@ -184,6 +190,7 @@ void script_ops_draw_arc(void* v_ctx,
   }
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
+  cairo_new_path(p_ctx->cr);
   if (radians > 0)
     cairo_arc(p_ctx->cr, 0, 0, radius, 0, radians);
   else
@@ -203,6 +210,7 @@ void script_ops_draw_sector(void* v_ctx,
   }
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
+  cairo_new_path(p_ctx->cr);
   cairo_move_to(p_ctx->cr, 0, 0);
   cairo_line_to(p_ctx->cr, radius, 0);
 
@@ -227,6 +235,7 @@ void script_ops_draw_circle(void* v_ctx,
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
 
+  cairo_new_path(p_ctx->cr);
   cairo_arc(p_ctx->cr, 0, 0, radius, 0, 2 * M_PI);
 
   do_fill_stroke(p_ctx, fill, stroke);
@@ -251,6 +260,7 @@ void script_ops_draw_ellipse(void* v_ctx,
   float cy = 0;
   float rx = radius0;
   float ry = radius1;
+  cairo_new_path(p_ctx->cr);
   cairo_move_to(p_ctx->cr, cx-rx, cy);
   cairo_curve_to(p_ctx->cr, cx-rx, cy+ry*kappa90, cx-rx*kappa90, cy+ry, cx, cy+ry);
   cairo_curve_to(p_ctx->cr, cx+rx*kappa90, cy+ry, cx+rx, cy+ry*kappa90, cx+rx, cy);
@@ -360,6 +370,7 @@ static void draw_sprite(scenic_cairo_ctx_t* p_ctx,
   cairo_set_source_surface(p_ctx->cr, surface,
                            sprite.dx - sprite.sx, sprite.dy - sprite.sy);
 
+  cairo_new_path(p_ctx->cr);
   cairo_rectangle(p_ctx->cr, sprite.dx, sprite.dy, sprite.dw, sprite.dh);
   cairo_scale(p_ctx->cr, sprite.dw / sprite.sw, sprite.dh / sprite.sh);
   cairo_clip(p_ctx->cr);
@@ -419,7 +430,8 @@ void script_ops_fill_path(void* v_ctx)
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
   cairo_set_source(p_ctx->cr, p_ctx->pattern.fill);
-  cairo_fill(p_ctx->cr);
+  // keep the path so it can also be stroked, as nanovg does
+  cairo_fill_preserve(p_ctx->cr);
 }
 
 void script_ops_stroke_path(void* v_ctx)
@@ -430,7 +442,7 @@ void script_ops_stroke_path(void* v_ctx)
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
   cairo_set_source(p_ctx->cr, p_ctx->pattern.stroke);
-  cairo_stroke(p_ctx->cr);
+  cairo_stroke_preserve(p_ctx->cr);
 }
 
 void script_ops_move_to(void* v_ctx,
@@ -638,6 +650,7 @@ void script_ops_scissor(void* v_ctx,
   }
 
   scenic_cairo_ctx_t* p_ctx = (scenic_cairo_ctx_t*)v_ctx;
+  cairo_new_path(p_ctx->cr);
   cairo_rectangle(p_ctx->cr, 0, 0, w, h);
   cairo_clip(p_ctx->cr);
 }
